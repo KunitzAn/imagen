@@ -12,4 +12,4 @@ compatibility_date = "2026-12-15"
 # дашборде Pages, отдельно для Production и для Preview.
 [[kv_namespaces]]
 binding = "IMAGES"
-id = "ЗАМЕНИТЬ_НА_NAMESPACE_ID"
+id = "1eed9d458cec4c9b885022fb7b2a5a94"
