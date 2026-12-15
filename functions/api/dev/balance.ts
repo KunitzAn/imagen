@@ -16,9 +16,17 @@ import { bearer, error, json, timingSafeEqual } from '../../_lib/http'
 import { getBalance, YesAiFailure } from '../../_lib/yesai'
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
+  // «Переменная не задана» и «токен не подходит» — разные беды, и лечатся
+  // по-разному: первая в дашборде, вторая сверкой значения. Раньше обе
+  // отвечали одинаковым 401, и было не понять, куда смотреть.
+  if (!ctx.env.DEV_TOKEN) {
+    return error(500, 'NO_DEV_TOKEN', 'DEV_TOKEN не задан в переменных окружения Pages')
+  }
+
   const token = bearer(ctx.request)
-  if (!token || !ctx.env.DEV_TOKEN || !timingSafeEqual(token, ctx.env.DEV_TOKEN)) {
-    return error(401, 'UNAUTHORIZED', 'Нужен DEV_TOKEN')
+  if (!token) return error(401, 'UNAUTHORIZED', 'Нужен заголовок Authorization: Bearer <DEV_TOKEN>')
+  if (!timingSafeEqual(token, ctx.env.DEV_TOKEN)) {
+    return error(401, 'UNAUTHORIZED', 'DEV_TOKEN не подходит')
   }
 
   if (!ctx.env.YESAI_TOKEN) {
