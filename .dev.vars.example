@@ -1,5 +1,8 @@
-# Копия этого файла в .dev.vars — её читает `wrangler pages dev` для
-# локального API. .dev.vars в репозиторий не попадает, он в .gitignore.
+# Копия этого файла в .dev.vars — единственный файл с локальными секретами.
+# Его читают три вещи: `wrangler pages dev` (локальный API), `drizzle-kit`
+# (миграции базы) и scripts/*.sh. Отдельного .env нет намеренно: второй файл
+# с тем же паролем от базы — лишний способ ошибиться.
+# .dev.vars в репозиторий не попадает, он в .gitignore.
 #
 # Те же имена задаются на боевом сайте в дашборде Cloudflare Pages:
 # Settings → Variables and Secrets, отдельно для Production и Preview.
