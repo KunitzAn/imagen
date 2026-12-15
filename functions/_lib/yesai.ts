@@ -91,11 +91,51 @@ function errorText(status: number, code?: string): string {
 }
 
 export interface UserInfo {
-  results?: { user_data?: { rpoints?: number } }
+  results?: {
+    user_data?: {
+      /** Купленные монеты. Списываются как `spent_rpoints`. */
+      rpoints?: number
+      /** Пополняемые монеты (триал, пакет). Списываются как `spent_regenerating_rpoints`. */
+      regenerating_rpoints?: number
+      /** Баллы. Чем отличаются от монет — пока не выяснено. */
+      points?: number
+      /** 0 — Demo. Проверено 15.12.2026: API на нём работает. */
+      tariff_id?: number
+    }
+  }
 }
 
-/** Баланс монет. Запрос бесплатный, им же проверяем, что ключ рабочий. */
-export async function getBalance(token: string): Promise<{ coins: number; raw: UserInfo }> {
+export interface Balance {
+  /** Сколько всего можно потратить на генерацию: оба кошелька вместе. */
+  coins: number
+  /** Купленные монеты. */
+  mainCoins: number
+  /** Пополняемые монеты. */
+  regeneratingCoins: number
+  /** Баллы. В сумму не входят: не подтверждено, что ими платят за генерацию. */
+  points: number
+  tariffId: number
+}
+
+/**
+ * Баланс монет. Запрос бесплатный, им же проверяем, что ключ рабочий.
+ *
+ * ⚠️ Кошельков два, и смотреть только на `rpoints` нельзя. На свежем
+ * аккаунте `rpoints` равен нулю, а три триальные монеты лежат в
+ * `regenerating_rpoints` — именно их кабинет показывает как «Баланс монет».
+ * Проверено на живом ответе 15.12.2026.
+ */
+export async function getBalance(token: string): Promise<Balance & { raw: UserInfo }> {
   const raw = await yesaiFetch<UserInfo>(token, '/v2/users/me')
-  return { coins: raw.results?.user_data?.rpoints ?? 0, raw }
+  const u = raw.results?.user_data ?? {}
+  const mainCoins = u.rpoints ?? 0
+  const regeneratingCoins = u.regenerating_rpoints ?? 0
+  return {
+    coins: mainCoins + regeneratingCoins,
+    mainCoins,
+    regeneratingCoins,
+    points: u.points ?? 0,
+    tariffId: u.tariff_id ?? 0,
+    raw,
+  }
 }

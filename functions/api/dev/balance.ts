@@ -34,11 +34,10 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   }
 
   try {
-    const { coins, raw } = await getBalance(ctx.env.YESAI_TOKEN)
-    // raw отдаём целиком намеренно: на этапе 0 надо своими глазами увидеть,
-    // как реально выглядит ответ, и какой из балансов в кабинете ему
-    // соответствует. Ключа в этом ответе нет.
-    return json({ coins, raw })
+    const balance = await getBalance(ctx.env.YESAI_TOKEN)
+    // raw отдаём целиком намеренно: на этапе 0 надо своими глазами видеть,
+    // как реально выглядит ответ. Ключа в нём нет.
+    return json(balance)
   } catch (e) {
     if (e instanceof YesAiFailure) {
       return error(502, e.info.code, e.info.message)
