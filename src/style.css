@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/* Тема идёт по системной, переключателя нет. Токены объявлены один раз
+   здесь, чтобы цвета не разъезжались по компонентам. */
+@theme {
+  --color-bg: #f6f5f3;
+  --color-surface: #ffffff;
+  --color-ink: #1c1b17;
+  --color-muted: #6b6a63;
+  --color-line: #e3e1db;
+  --color-accent: #b4541f;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-bg: #16150f;
+    --color-surface: #211f17;
+    --color-ink: #f2f0e8;
+    --color-muted: #9b988c;
+    --color-line: #332f24;
+    --color-accent: #e3853f;
+  }
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

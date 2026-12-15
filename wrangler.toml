@@ -1,0 +1,15 @@
+name = "imagen"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-15"
+
+# Хранилище файлов: миниатюры галереи и референсы для Yes AI.
+# Оригиналы сюда не кладутся, они в Neon Object Storage — почему так,
+# написано в README, раздел «Два уровня хранения и FileStore».
+#
+# id ниже надо заменить на настоящий Namespace ID: дашборд Cloudflare →
+# Storage & Databases → KV → imagen-images. Этот файл читает только
+# локальный `wrangler pages dev`; на боевом сайте биндинг задаётся в
+# дашборде Pages, отдельно для Production и для Preview.
+[[kv_namespaces]]
+binding = "IMAGES"
+id = "ЗАМЕНИТЬ_НА_NAMESPACE_ID"

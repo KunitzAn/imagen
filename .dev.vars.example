@@ -1,0 +1,46 @@
+# Копия этого файла в .dev.vars — её читает `wrangler pages dev` для
+# локального API. .dev.vars в репозиторий не попадает, он в .gitignore.
+#
+# Те же имена задаются на боевом сайте в дашборде Cloudflare Pages:
+# Settings → Variables and Secrets, отдельно для Production и Preview.
+# Что из этого Secret, а что Text — написано в SETUP.md, шаг 8.
+
+# --- база ---
+# Строка из Neon, Connect. Обязательно с `-pooler` в хосте: без него
+# serverless-функции быстро съедают все соединения.
+DATABASE_URL="postgresql://user:pass@ep-xxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+
+# --- секреты, каждый генерится своим `openssl rand -hex 32` ---
+# Придуманный пароль не подойдёт: на бесплатном тарифе Cloudflare даёт 10 мс
+# процессорного времени на запрос, и медленное хеширование в них не влезает.
+SESSION_SECRET="openssl rand -hex 32"
+SIGNING_KEY="openssl rand -hex 32"
+CRON_SECRET="openssl rand -hex 32"
+# Временный, только для отладочных роутов этапа 0. Потом удалим.
+DEV_TOKEN="openssl rand -hex 32"
+
+# --- вход по почте ---
+RESEND_API_KEY="re_..."
+# Отправитель — только подтверждённый в Resend домен или поддомен
+LOGIN_EMAIL_FROM="Imagen <imagen@hithere.kunitcan.online>"
+# Почта владелицы. Этот адрес получает роль owner, остальные живут в
+# таблице allowed_emails и добавляются на экране «Доступ».
+OWNER_EMAIL="ты@example.com"
+
+# 5173 (Vite), не 8788 (wrangler): браузер открыт на порту Vite, тот сам
+# проксирует /api/* на wrangler (см. vite.config.ts), а проверка Origin
+# сверяет это значение с Origin реального запроса браузера.
+APP_URL="http://localhost:5173"
+
+# --- Yes AI ---
+YESAI_TOKEN="..."
+# 1 — заглушки вместо генерации, монеты не тратятся. По умолчанию всегда 1.
+YESAI_MOCK="1"
+# Дневной лимит в монетах. 30 ≈ 36 ₽ ≈ 10 картинок 2K в сутки.
+DAILY_LIMIT_COINS="30"
+
+# --- архив: Neon Object Storage ---
+ARCHIVE_ENDPOINT="https://..."
+ARCHIVE_BUCKET="imagen-archive"
+ARCHIVE_KEY_ID="..."
+ARCHIVE_SECRET="..."
